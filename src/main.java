@@ -2,50 +2,82 @@ import java.util.Scanner;
 
 public class main {
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        String name = sc.next();
-        double percentage = sc.nextDouble();
-        int backlogs = sc.nextInt();
-        int graduationyear = sc.nextInt();
 
-        Candidate candidate = new Candidate(name, percentage, backlogs, graduationyear);
+        Scanner scanner = new Scanner(System.in);
 
-        Job job = new Job("Infosys", "Java Developer", 65.0, 0, 2026);
+        String name = scanner.next();
+        double percentage = scanner.nextDouble();
+        int backlogs = scanner.nextInt();
+        int graduationYear = scanner.nextInt();
 
-        boolean percentagePass = candidate.getPercentage() >= job.getMinimumPercentage();
+        int skillCount = scanner.nextInt();
+        String[] skills = new String[skillCount];
 
-        boolean backlogPass = candidate.getBacklogs() <= job.getMaximumBacklogs();
+        for (int i = 0; i < skillCount; i++) {
+            skills[i] = scanner.next();
+        }
 
-        boolean yearPass = candidate.getGraduationyear() == job.getRequiredGraduationYear();
+        Candidate candidate = new Candidate(
+                name,
+                percentage,
+                backlogs,
+                graduationYear,
+                skills
+        );
 
-        boolean eligible = percentagePass && backlogPass && yearPass;
+        int jobCount = scanner.nextInt();
+        Job[] jobs = new Job[jobCount];
 
-        System.out.println("--------------------------------");
+        for (int i = 0; i < jobCount; i++) {
+            String company = scanner.next();
+            String role = scanner.next();
+            double minimumPercentage = scanner.nextDouble();
+            int maximumBacklogs = scanner.nextInt();
+            int requiredGraduationYear = scanner.nextInt();
+
+            int requiredSkillCount = scanner.nextInt();
+            String[] requiredSkills = new String[requiredSkillCount];
+
+            for (int j = 0; j < requiredSkillCount; j++) {
+                requiredSkills[j] = scanner.next();
+            }
+
+            jobs[i] = new Job(
+                    company,
+                    role,
+                    minimumPercentage,
+                    maximumBacklogs,
+                    requiredGraduationYear,
+                    requiredSkills
+            );
+        }
+
+        Job selectedJob = jobs[0];
+
+        EligibilityChecker checker = new EligibilityChecker();
+
+        System.out.println("================================");
         System.out.println("PLACEMENT ELIGIBILITY RESULT");
-        System.out.println("--------------------------------");
-        System.out.println();
+        System.out.println("================================");
 
+        System.out.println();
         System.out.println("Candidate : " + candidate.getName());
-        System.out.println("Company   : " + job.getCompany());
-        System.out.println("Role      : " + job.getRole());
+        System.out.println("Company   : " + selectedJob.getCompany());
+        System.out.println("Role      : " + selectedJob.getRole());
         System.out.println();
 
-        String res = "";
+        boolean eligible = checker.evaluate(candidate, selectedJob);
 
-        res = percentagePass ? "PASS" : "FAIL";
-        System.out.println("Percentage      : " + res);
+        System.out.println();
 
-        res = backlogPass ? "PASS" : "FAIL";
-        System.out.println("Backlogs        : " + res);
+        if (eligible) {
+            System.out.println("Final Result : ELIGIBLE");
+        } else {
+            System.out.println("Final Result : NOT ELIGIBLE");
+        }
 
-        res = yearPass ? "PASS" : "FAIL";
-        System.out.println("Graduation Year : " + res);
+        System.out.println("================================");
 
-        System.out.println("Final Result    : " + (eligible ? "ELIGIBLE" : "NOT ELIGIBLE"));
-
-        System.out.println("--------------------------------");
-
-        sc.close();
+        scanner.close();
     }
-
 }
